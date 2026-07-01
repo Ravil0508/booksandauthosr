@@ -1,0 +1,21 @@
+1782822739222:list-books
+1782822755333:get-book --id 1
+1782824881686:create-book --title "Игра престолов" --author "George Martin" --genre "Fantasy"
+1782824889751:lb
+1782825127780:list-authors
+1782825591101:list-books
+1782825606295:list-genres
+1782825615186:list-authors
+1782825698730:create-book --Title "Юность" --author-id 1 --genre-id 1
+1782825734791:create-book --title "Юность" --author-id 1 --genre-id 1
+1782825741513:list-books
+1782825949079:updte-book --id 4 --title "Филипок"
+1782826436992:cb --title "Юность" --authorId 1
+1782826459386:cb --title "Юность" --authorId 1 --genreId 3
+1782826466831:list-books
+1782826505144:ubdate-book --id 4 --title "Анна Каренина"
+1782826584169:update-book --id 4 --title "Анна Каренина"
+1782826588791:list-book
+1782826594978:list-books
+1782826615936:delete-book --id 4
+1782826620969:list-books
