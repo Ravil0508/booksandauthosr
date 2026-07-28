@@ -19,3 +19,17 @@
 1782826594978:list-books
 1782826615936:delete-book --id 4
 1782826620969:list-books
+1785238141963:get-book 1
+1785238162971:list-authors
+1785238180493:get-author 1
+1785238190512:list-genres
+1785238198872:get-genre 1
+1785238254398:create-book "Воскресение" 1 1
+1785238264238:list-books
+1785238417259:update-book "Сказка о царе сталтане" 3 2
+1785238449767:update-book "Хрень" 3 2
+1785238524772:update-book 4 "Хрень" 3 2
+1785238533530:get-book 4
+1785238546283:delete-book 4
+1785238557074:get-book 4
+1785238563245:list-books

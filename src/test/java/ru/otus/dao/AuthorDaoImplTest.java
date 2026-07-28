@@ -13,22 +13,22 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @JdbcTest
-@Import(AuthorDao.class)
+@Import(AuthorDaoImpl.class)
 @DisplayName("AuthorDao Tests")
-class AuthorDaoTest {
+class AuthorDaoImplTest {
 
     @Autowired
-    private AuthorDao authorDao;
+    private AuthorDaoImpl authorDaoImpl;
 
     @Test
     @DisplayName("Должен найти всех авторов")
     void shouldFindAllAuthors() {
         Author author1 = new Author(null, "Author 1");
         Author author2 = new Author(null, "Author 2");
-        authorDao.save(author1);
-        authorDao.save(author2);
+        authorDaoImpl.save(author1);
+        authorDaoImpl.save(author2);
 
-        List<Author> authors = authorDao.findAll();
+        List<Author> authors = authorDaoImpl.findAll();
 
         assertThat(authors).hasSizeGreaterThanOrEqualTo(2);
         assertThat(authors).extracting(Author::getFullName).contains("Author 1", "Author 2");
@@ -38,9 +38,9 @@ class AuthorDaoTest {
     @DisplayName("Должен найти автора по ID")
     void shouldFindAuthorById() {
         Author author = new Author(null, "Test Author");
-        Author saved = authorDao.save(author);
+        Author saved = authorDaoImpl.save(author);
 
-        Optional<Author> found = authorDao.findById(saved.getAuthorId());
+        Optional<Author> found = authorDaoImpl.findById(saved.getAuthorId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getFullName()).isEqualTo("Test Author");
@@ -51,7 +51,7 @@ class AuthorDaoTest {
     void shouldInsertAuthor() {
         Author author = new Author(null, "New Author");
 
-        Author saved = authorDao.save(author);
+        Author saved = authorDaoImpl.save(author);
 
         assertThat(saved.getAuthorId()).isNotNull();
         assertThat(saved.getFullName()).isEqualTo("New Author");
@@ -61,12 +61,12 @@ class AuthorDaoTest {
     @DisplayName("Должен обновить существующего автора")
     void shouldUpdateAuthor() {
         Author author = new Author(null, "Original Name");
-        Author saved = authorDao.save(author);
+        Author saved = authorDaoImpl.save(author);
 
         saved.setFullName("Updated Name");
-        authorDao.save(saved);
+        authorDaoImpl.save(saved);
 
-        Optional<Author> found = authorDao.findById(saved.getAuthorId());
+        Optional<Author> found = authorDaoImpl.findById(saved.getAuthorId());
         assertThat(found).isPresent();
         assertThat(found.get().getFullName()).isEqualTo("Updated Name");
     }
@@ -75,11 +75,11 @@ class AuthorDaoTest {
     @DisplayName("Должен удалить автора по ID")
     void shouldDeleteAuthorById() {
         Author author = new Author(null, "To Delete");
-        Author saved = authorDao.save(author);
+        Author saved = authorDaoImpl.save(author);
 
-        authorDao.deleteById(saved.getAuthorId());
+        authorDaoImpl.deleteById(saved.getAuthorId());
 
-        Optional<Author> found = authorDao.findById(saved.getAuthorId());
+        Optional<Author> found = authorDaoImpl.findById(saved.getAuthorId());
         assertThat(found).isEmpty();
     }
 }

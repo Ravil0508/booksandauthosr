@@ -13,22 +13,22 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @JdbcTest
-@Import(GenreDao.class)
+@Import(GenreDaoImpl.class)
 @DisplayName("GenreDao Tests")
-class GenreDaoTest {
+class GenreDaoImplTest {
 
     @Autowired
-    private GenreDao genreDao;
+    private GenreDaoImpl genreDaoImpl;
 
     @Test
     @DisplayName("Должен найти все жанры")
     void shouldFindAllGenres() {
         Genre genre1 = new Genre(null, "Genre 1");
         Genre genre2 = new Genre(null, "Genre 2");
-        genreDao.save(genre1);
-        genreDao.save(genre2);
+        genreDaoImpl.save(genre1);
+        genreDaoImpl.save(genre2);
 
-        List<Genre> genres = genreDao.findAll();
+        List<Genre> genres = genreDaoImpl.findAll();
 
         assertThat(genres).hasSizeGreaterThanOrEqualTo(2);
         assertThat(genres).extracting(Genre::getName).contains("Genre 1", "Genre 2");
@@ -38,9 +38,9 @@ class GenreDaoTest {
     @DisplayName("Должен найти жанр по ID")
     void shouldFindGenreById() {
         Genre genre = new Genre(null, "Test Genre");
-        Genre saved = genreDao.save(genre);
+        Genre saved = genreDaoImpl.save(genre);
 
-        Optional<Genre> found = genreDao.findById(saved.getGenreId());
+        Optional<Genre> found = genreDaoImpl.findById(saved.getGenreId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getName()).isEqualTo("Test Genre");
@@ -51,7 +51,7 @@ class GenreDaoTest {
     void shouldInsertGenre() {
         Genre genre = new Genre(null, "New Genre");
 
-        Genre saved = genreDao.save(genre);
+        Genre saved = genreDaoImpl.save(genre);
 
         assertThat(saved.getGenreId()).isNotNull();
         assertThat(saved.getName()).isEqualTo("New Genre");
@@ -61,12 +61,12 @@ class GenreDaoTest {
     @DisplayName("Должен обновить существующий жанр")
     void shouldUpdateGenre() {
         Genre genre = new Genre(null, "Original Name");
-        Genre saved = genreDao.save(genre);
+        Genre saved = genreDaoImpl.save(genre);
 
         saved.setName("Updated Name");
-        genreDao.save(saved);
+        genreDaoImpl.save(saved);
 
-        Optional<Genre> found = genreDao.findById(saved.getGenreId());
+        Optional<Genre> found = genreDaoImpl.findById(saved.getGenreId());
         assertThat(found).isPresent();
         assertThat(found.get().getName()).isEqualTo("Updated Name");
     }
@@ -75,11 +75,11 @@ class GenreDaoTest {
     @DisplayName("Должен удалить жанр по ID")
     void shouldDeleteGenreById() {
         Genre genre = new Genre(null, "To Delete");
-        Genre saved = genreDao.save(genre);
+        Genre saved = genreDaoImpl.save(genre);
 
-        genreDao.deleteById(saved.getGenreId());
+        genreDaoImpl.deleteById(saved.getGenreId());
 
-        Optional<Genre> found = genreDao.findById(saved.getGenreId());
+        Optional<Genre> found = genreDaoImpl.findById(saved.getGenreId());
         assertThat(found).isEmpty();
     }
 }

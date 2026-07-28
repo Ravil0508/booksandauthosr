@@ -7,6 +7,7 @@ import ru.otus.domain.Author;
 import ru.otus.domain.Book;
 import ru.otus.domain.Genre;
 import ru.otus.service.BookService;
+import ru.otus.service.BookServiceImpl;
 
 import java.util.List;
 
@@ -15,7 +16,7 @@ public class BookCommands {
 
     private final BookService bookService;
 
-    public BookCommands(BookService bookService) {
+    public BookCommands(BookServiceImpl bookService) {
         this.bookService = bookService;
     }
 

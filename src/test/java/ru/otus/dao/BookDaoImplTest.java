@@ -17,18 +17,18 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @JdbcTest
-@Import({BookDao.class, AuthorDao.class, GenreDao.class})
+@Import({BookDaoImpl.class, AuthorDaoImpl.class, GenreDaoImpl.class})
 @DisplayName("BookDao Tests")
-class BookDaoTest {
+class BookDaoImplTest {
 
     @Autowired
-    private BookDao bookDao;
+    private BookDaoImpl bookDaoImpl;
 
     @Autowired
-    private AuthorDao authorDao;
+    private AuthorDaoImpl authorDaoImpl;
 
     @Autowired
-    private GenreDao genreDao;
+    private GenreDaoImpl genreDaoImpl;
 
     @Autowired
     private NamedParameterJdbcTemplate jdbcTemplate;
@@ -39,10 +39,10 @@ class BookDaoTest {
     @BeforeEach
     void setUp() {
         testAuthor = new Author(null, "Test Author");
-        testAuthor = authorDao.save(testAuthor);
+        testAuthor = authorDaoImpl.save(testAuthor);
 
         testGenre = new Genre(null, "Test Genre");
-        testGenre = genreDao.save(testGenre);
+        testGenre = genreDaoImpl.save(testGenre);
     }
 
     @Test
@@ -50,10 +50,10 @@ class BookDaoTest {
     void shouldFindAllBooks() {
         Book book1 = new Book(null, "Book 1", testAuthor, testGenre);
         Book book2 = new Book(null, "Book 2", testAuthor, testGenre);
-        bookDao.save(book1);
-        bookDao.save(book2);
+        bookDaoImpl.save(book1);
+        bookDaoImpl.save(book2);
 
-        List<Book> books = bookDao.findAll();
+        List<Book> books = bookDaoImpl.findAll();
 
         assertThat(books).hasSizeGreaterThanOrEqualTo(2);
         assertThat(books).extracting(Book::getTitle).contains("Book 1", "Book 2");
@@ -63,9 +63,9 @@ class BookDaoTest {
     @DisplayName("Должен найти книгу по ID")
     void shouldFindBookById() {
         Book book = new Book(null, "Test Book", testAuthor, testGenre);
-        Book saved = bookDao.save(book);
+        Book saved = bookDaoImpl.save(book);
 
-        Optional<Book> found = bookDao.findById(saved.getBookId());
+        Optional<Book> found = bookDaoImpl.findById(saved.getBookId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getTitle()).isEqualTo("Test Book");
@@ -76,7 +76,7 @@ class BookDaoTest {
     @Test
     @DisplayName("Должен вернуть пустой Optional для несуществующего ID")
     void shouldReturnEmptyForNonExistentId() {
-        Optional<Book> found = bookDao.findById(999L);
+        Optional<Book> found = bookDaoImpl.findById(999L);
 
         assertThat(found).isEmpty();
     }
@@ -86,12 +86,12 @@ class BookDaoTest {
     void shouldInsertBook() {
         Book book = new Book(null, "New Book", testAuthor, testGenre);
 
-        Book saved = bookDao.save(book);
+        Book saved = bookDaoImpl.save(book);
 
         assertThat(saved.getBookId()).isNotNull();
         assertThat(saved.getTitle()).isEqualTo("New Book");
 
-        Optional<Book> found = bookDao.findById(saved.getBookId());
+        Optional<Book> found = bookDaoImpl.findById(saved.getBookId());
         assertThat(found).isPresent();
     }
 
@@ -99,12 +99,12 @@ class BookDaoTest {
     @DisplayName("Должен обновить существующую книгу")
     void shouldUpdateBook() {
         Book book = new Book(null, "Original Title", testAuthor, testGenre);
-        Book saved = bookDao.save(book);
+        Book saved = bookDaoImpl.save(book);
 
         saved.setTitle("Updated Title");
-        bookDao.save(saved);
+        bookDaoImpl.save(saved);
 
-        Optional<Book> found = bookDao.findById(saved.getBookId());
+        Optional<Book> found = bookDaoImpl.findById(saved.getBookId());
         assertThat(found).isPresent();
         assertThat(found.get().getTitle()).isEqualTo("Updated Title");
     }
@@ -113,11 +113,11 @@ class BookDaoTest {
     @DisplayName("Должен удалить книгу по ID")
     void shouldDeleteBookById() {
         Book book = new Book(null, "To Delete", testAuthor, testGenre);
-        Book saved = bookDao.save(book);
+        Book saved = bookDaoImpl.save(book);
 
-        bookDao.deleteById(saved.getBookId());
+        bookDaoImpl.deleteById(saved.getBookId());
 
-        Optional<Book> found = bookDao.findById(saved.getBookId());
+        Optional<Book> found = bookDaoImpl.findById(saved.getBookId());
         assertThat(found).isEmpty();
     }
 }
