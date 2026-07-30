@@ -5,9 +5,12 @@ import org.springframework.shell.standard.ShellMethod;
 import org.springframework.shell.standard.ShellOption;
 import ru.otus.domain.Author;
 import ru.otus.domain.Book;
+import ru.otus.domain.BookComment;
 import ru.otus.domain.Genre;
+import ru.otus.service.AuthorService;
+import ru.otus.service.BookCommentService;
 import ru.otus.service.BookService;
-import ru.otus.service.BookServiceImpl;
+import ru.otus.service.GenreService;
 
 import java.util.List;
 
@@ -15,9 +18,15 @@ import java.util.List;
 public class BookCommands {
 
     private final BookService bookService;
+    private final AuthorService authorService;
+    private final GenreService genreService;
+    private final BookCommentService bookCommentService;
 
-    public BookCommands(BookServiceImpl bookService) {
+    public BookCommands(BookService bookService, AuthorService authorService, GenreService genreService, BookCommentService bookCommentService) {
         this.bookService = bookService;
+        this.authorService = authorService;
+        this.genreService = genreService;
+        this.bookCommentService = bookCommentService;
     }
 
     @ShellMethod(value = "List all books", key = "list-books")
@@ -84,7 +93,7 @@ public class BookCommands {
 
     @ShellMethod(value = "List all authors", key = "list-authors")
     public String listAuthors() {
-        List<Author> authors = bookService.findAllAuthors();
+        List<Author> authors = authorService.findAll();
         if (authors.isEmpty()) {
             return "Авторы не найдены";
         }
@@ -98,14 +107,14 @@ public class BookCommands {
 
     @ShellMethod(value = "Get author by id", key = "get-author")
     public String getAuthor(@ShellOption Long id) {
-        return bookService.findAuthorById(id)
+        return authorService.findById(id)
                 .map(author -> String.format("AuthorId: %d | Name: %s", author.getAuthorId(), author.getFullName()))
                 .orElse("Автор с идентификатором: " + id + " не найден.");
     }
 
     @ShellMethod(value = "List all genres", key = "list-genres")
     public String listGenres() {
-        List<Genre> genres = bookService.findAllGenres();
+        List<Genre> genres = genreService.findAll();
         if (genres.isEmpty()) {
             return "Жанры не найдены";
         }
@@ -119,8 +128,69 @@ public class BookCommands {
 
     @ShellMethod(value = "Get genre by id", key = "get-genre")
     public String getGenre(@ShellOption Long id) {
-        return bookService.findGenreById(id)
+        return genreService.findById(id)
                 .map(genre -> String.format("GenreId: %d | Name: %s", genre.getGenreId(), genre.getName()))
                 .orElse("Жанр с идентификатором: " + id + " не найден.");
+    }
+
+    @ShellMethod(value = "List all comments", key = "list-comments")
+    public String listComments() {
+        List<BookComment> comments = bookCommentService.findAll();
+        if (comments.isEmpty()) {
+            return "Комментарии не найдены";
+        }
+
+        StringBuilder result = new StringBuilder("Comments:\n");
+        for (BookComment comment : comments) {
+            result.append(String.format("CommentId: %d | BookId: %d | Comment: %s\n",
+                    comment.getCommentId(),
+                    comment.getBookId(),
+                    comment.getComment()));
+        }
+        return result.toString();
+    }
+
+    @ShellMethod(value = "Get comment by id", key = "get-comment")
+    public String getComment(@ShellOption Long id) {
+        return bookCommentService.findById(id)
+                .map(comment -> String.format("CommentId: %d | BookId: %d | Comment: %s",
+                        comment.getCommentId(),
+                        comment.getBookId(),
+                        comment.getComment()))
+                .orElse("Комментарий с идентификатором: " + id + " не найден.");
+    }
+
+    @ShellMethod(value = "List comments by book id", key = "list-book-comments")
+    public String listBookComments(@ShellOption Long bookId) {
+        List<BookComment> comments = bookCommentService.findByBookId(bookId);
+        if (comments.isEmpty()) {
+            return "Комментарии для книги с идентификатором: " + bookId + " не найдены";
+        }
+
+        StringBuilder result = new StringBuilder("Comments for book " + bookId + ":\n");
+        for (BookComment comment : comments) {
+            result.append(String.format("CommentId: %d | Comment: %s\n",
+                    comment.getCommentId(),
+                    comment.getComment()));
+        }
+        return result.toString();
+    }
+
+    @ShellMethod(value = "Create comment", key = "create-comment")
+    public String createComment(
+            @ShellOption({"--bookId"}) Long bookId,
+            @ShellOption String comment) {
+        try {
+            BookComment bookComment = bookCommentService.create(bookId, comment);
+            return "Комментарий создан с идентификатором: " + bookComment.getCommentId();
+        } catch (IllegalArgumentException e) {
+            return "Ошибка: " + e.getMessage();
+        }
+    }
+
+    @ShellMethod(value = "Delete comment", key = "delete-comment")
+    public String deleteComment(@ShellOption Long id) {
+        bookCommentService.deleteById(id);
+        return "Комментарий успешно удален.";
     }
 }
