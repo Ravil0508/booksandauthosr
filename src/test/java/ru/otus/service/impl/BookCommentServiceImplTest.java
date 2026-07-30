@@ -7,8 +7,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.otus.dao.BookCommentDao;
-import ru.otus.dao.BookDao;
 import ru.otus.domain.Book;
 import ru.otus.domain.BookComment;
 import ru.otus.domain.Author;

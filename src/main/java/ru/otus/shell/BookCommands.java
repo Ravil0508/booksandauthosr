@@ -3,6 +3,7 @@ package ru.otus.shell;
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 import org.springframework.shell.standard.ShellOption;
+import ru.otus.dao.dto.BookDto;
 import ru.otus.domain.Author;
 import ru.otus.domain.Book;
 import ru.otus.domain.BookComment;
@@ -31,18 +32,18 @@ public class BookCommands {
 
     @ShellMethod(value = "List all books", key = "list-books")
     public String listBooks() {
-        List<Book> books = bookService.findAll();
+        List<BookDto> books = bookService.findAll();
         if (books.isEmpty()) {
             return "No books found";
         }
 
         StringBuilder result = new StringBuilder("Books:\n");
-        for (Book book : books) {
+        for (BookDto book : books) {
             result.append(String.format("BookId: %d | Title: %s | Author: %s | Genre: %s\n",
                     book.getBookId(),
                     book.getTitle(),
-                    book.getAuthor().getFullName(),
-                    book.getGenre().getName()));
+                    book.getAuthorName(),
+                    book.getGenreName()));
         }
         return result.toString();
     }
@@ -53,8 +54,8 @@ public class BookCommands {
                 .map(book -> String.format("BookId: %d | Title: %s | Author: %s | Genre: %s",
                         book.getBookId(),
                         book.getTitle(),
-                        book.getAuthor().getFullName(),
-                        book.getGenre().getName()))
+                        book.getAuthorName(),
+                        book.getGenreName()))
                 .orElse("Книга с идентификатором: " + id + " не найдена.");
     }
 

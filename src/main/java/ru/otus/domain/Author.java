@@ -14,9 +14,9 @@ import javax.persistence.*;
 public class Author {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "author_id")
+    @Column(name = "authorid")
     private Long authorId;
 
-    @Column(name = "full_name", nullable = false)
+    @Column(name = "fullname", nullable = false)
     private String fullName;
 }

@@ -33,3 +33,48 @@
 1785238546283:delete-book 4
 1785238557074:get-book 4
 1785238563245:list-books
+1785327276855:list-genres
+1785327283959:list-authors
+1785327311441:list-comments
+1785327627999:list-books
+1785327673709:list-genres
+1785327683709:list-comments
+1785327745126:list-books
+1785327773814:list-comment
+1785327780685:list-comments
+1785327787053:list-genres
+1785327797879:list-authors
+1785327803620:list-books
+1785327914293:list-authors
+1785328236977:list-books
+1785328974116:get-book 1
+1785329064382:list-books
+1785399364638:get-book 1
+1785399378106:list-genres
+1785399408919:list-authors
+1785399492342:create-book "Анна Каренина" 1 1
+1785399560740:create-comment 4 "Очень хорошая книга."
+1785399588137:list-book-comments 4
+1785413275627:list-books
+1785413396668:get-book 1
+1785414912053:list-books
+1785415865576:get-book 1
+1785416361756:create-book "Хрень" 1 1
+1785416634298:create-book "Hren" 1 1
+1785417044790:create-book "hren" 1 1
+1785417053016:get-book 4
+1785417107679:update-book 4 --authorId 3
+1785417148428:update-book 4 "Hernya" 2 2
+1785417155327:get-book 4
+1785417186998:delete-book 4
+1785417193386:list-books
+1785417856157:list-genres
+1785417863957:list-authors
+1785417870399:list-comments
+1785417934632:create-comment 1 "Херня полная"
+1785417944208:list-commetns
+1785417949784:list-comments
+1785417966351:list-book-commetns 1
+1785417983374:list-book-comments 1
+1785417997235:delete-comment 1
+1785418003912:list-comments

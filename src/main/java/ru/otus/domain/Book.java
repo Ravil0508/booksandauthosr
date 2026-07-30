@@ -17,21 +17,19 @@ import javax.persistence.*;
 public class Book {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "book_id")
+    @Column(name = "bookid")
     private Long bookId;
 
     @Column(name = "title", nullable = false)
     private String title;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "author_id", nullable = false)
+    @Column(name = "authorid", nullable = false)
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = 10)
-    private Author author;
+    private Long authorId;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "genre_id", nullable = false)
+    @Column(name = "genreid", nullable = false)
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = 10)
-    private Genre genre;
+    private Long genreId;
 }
