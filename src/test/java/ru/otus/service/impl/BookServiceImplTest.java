@@ -39,13 +39,13 @@ class BookServiceImplTest {
 
     @Test
     @DisplayName("Должен найти все книги")
-    void shouldFindAllBooks() {
+    void shouldFindAllBooksBooks() {
         BookDto bookDto = mock(BookDto.class);
         when(bookDto.getTitle()).thenReturn("Война и мир");
         List<BookDto> expectedBooks = Arrays.asList(bookDto);
         when(bookRepository.findAllBooks()).thenReturn(expectedBooks);
 
-        List<BookDto> result = bookServiceImpl.findAll();
+        List<BookDto> result = bookServiceImpl.findAllBooks();
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getTitle()).isEqualTo("Война и мир");
@@ -57,7 +57,7 @@ class BookServiceImplTest {
     void shouldReturnEmptyListWhenNoBooks() {
         when(bookRepository.findAllBooks()).thenReturn(Collections.emptyList());
 
-        List<BookDto> result = bookServiceImpl.findAll();
+        List<BookDto> result = bookServiceImpl.findAllBooks();
 
         assertThat(result).isEmpty();
         verify(bookRepository).findAllBooks();
@@ -70,7 +70,7 @@ class BookServiceImplTest {
         when(bookDto.getTitle()).thenReturn("Война и мир");
         when(bookRepository.findBookById(1L)).thenReturn(Optional.of(bookDto));
 
-        Optional<BookDto> result = bookServiceImpl.findById(1L);
+        Optional<BookDto> result = bookServiceImpl.findBookById(1L);
 
         assertThat(result).isPresent();
         assertThat(result.get().getTitle()).isEqualTo("Война и мир");
@@ -82,7 +82,7 @@ class BookServiceImplTest {
     void shouldReturnEmptyWhenBookNotFound() {
         when(bookRepository.findBookById(999L)).thenReturn(Optional.empty());
 
-        Optional<BookDto> result = bookServiceImpl.findById(999L);
+        Optional<BookDto> result = bookServiceImpl.findBookById(999L);
 
         assertThat(result).isEmpty();
         verify(bookRepository).findBookById(999L);
@@ -105,6 +105,7 @@ class BookServiceImplTest {
     void shouldUpdateBook() {
         Book updatedBook = new Book(1L, "Updated Title", 2L, 2L);
         when(bookRepository.save(any(Book.class))).thenReturn(updatedBook);
+        when(bookRepository.findById(anyLong())).thenReturn(Optional.of(updatedBook));
 
         Book result = bookServiceImpl.update(1L, "Updated Title", 2L, 2L);
 

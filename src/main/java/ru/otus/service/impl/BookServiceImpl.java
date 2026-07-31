@@ -20,14 +20,26 @@ public class BookServiceImpl implements BookService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<BookDto> findAll() {
+    public List<BookDto> findAllBooks() {
         return bookRepository.findAllBooks();
     }
 
     @Transactional(readOnly = true)
     @Override
-    public Optional<BookDto> findById(Long id) {
+    public List<Book> findAll() {
+        return bookRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<BookDto> findBookById(Long id) {
         return bookRepository.findBookById(id);
+    }
+
+    @Transactional
+    @Override
+    public Optional<Book> findById(Long id) {
+        return bookRepository.findById(id);
     }
 
     @Transactional
@@ -39,7 +51,18 @@ public class BookServiceImpl implements BookService {
     @Transactional
     @Override
     public Book update(Long id, String title, Long authorId, Long genreId) {
-        return bookRepository.save(new Book(id, title, authorId, genreId));
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Книга с идентификатором " + id + " не найдена"));
+        if (title != null) {
+            book.setTitle(title);
+        }
+        if (authorId != null) {
+            book.setAuthorId(authorId);
+        }
+        if (genreId != null) {
+            book.setGenreId(genreId);
+        }
+        return bookRepository.save(book);
     }
 
     @Transactional
