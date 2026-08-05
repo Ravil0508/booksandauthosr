@@ -78,3 +78,17 @@
 1785417983374:list-book-comments 1
 1785417997235:delete-comment 1
 1785418003912:list-comments
+1785924654797:list-books
+1785924663035:get-book 1
+1785924680159:create-book "Хрень" 1 1
+1785924688131:get-book 1
+1785924696868:get-book 4
+1785924728517:update-book 4 "Хрень2"
+1785924767577:update-book 4 "Хрень2" 2 2
+1785924775385:get-book 4
+1785924788697:list-authors
+1785924820721:list-genres
+1785924831250:list-commants
+1785924838651:list-comments
+1785924869771:create-comment 4 "Полная хрень"
+1785924886978:list-comments

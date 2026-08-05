@@ -145,7 +145,7 @@ public class BookCommands {
         for (BookComment comment : comments) {
             result.append(String.format("CommentId: %d | BookId: %d | Comment: %s\n",
                     comment.getCommentId(),
-                    comment.getBook().getBookId(),
+                    comment.getBookId(),
                     comment.getComment()));
         }
         return result.toString();
@@ -156,29 +156,25 @@ public class BookCommands {
         return bookCommentService.findById(id)
                 .map(comment -> String.format("CommentId: %d | BookId: %d | Comment: %s",
                         comment.getCommentId(),
-                        comment.getBook().getBookId(),
+                        comment.getBookId(),
                         comment.getComment()))
                 .orElse("Комментарий с идентификатором: " + id + " не найден.");
     }
 
     @ShellMethod(value = "List comments by book id", key = "list-book-comments")
     public String listBookComments(@ShellOption Long bookId) {
-        try {
-            List<BookComment> comments = bookService.findCommentsByBookId(bookId);
-            if (comments.isEmpty()) {
-                return "Комментарии для книги с идентификатором: " + bookId + " не найдены";
-            }
-
-            StringBuilder result = new StringBuilder("Comments for book " + bookId + ":\n");
-            for (BookComment comment : comments) {
-                result.append(String.format("CommentId: %d | Comment: %s\n",
-                        comment.getCommentId(),
-                        comment.getComment()));
-            }
-            return result.toString();
-        } catch (IllegalArgumentException e) {
-            return "Ошибка: " + e.getMessage();
+        List<BookComment> comments = bookCommentService.findByBookId(bookId);
+        if (comments.isEmpty()) {
+            return "Комментарии для книги с идентификатором: " + bookId + " не найдены";
         }
+
+        StringBuilder result = new StringBuilder("Comments for book " + bookId + ":\n");
+        for (BookComment comment : comments) {
+            result.append(String.format("CommentId: %d | Comment: %s\n",
+                    comment.getCommentId(),
+                    comment.getComment()));
+        }
+        return result.toString();
     }
 
     @ShellMethod(value = "Create comment", key = "create-comment")
