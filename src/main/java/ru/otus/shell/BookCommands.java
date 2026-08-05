@@ -32,7 +32,7 @@ public class BookCommands {
 
     @ShellMethod(value = "List all books", key = "list-books")
     public String listBooks() {
-        List<BookDto> books = bookService.findAll();
+        List<BookDto> books = bookService.findAllBooks();
         if (books.isEmpty()) {
             return "No books found";
         }
@@ -50,7 +50,7 @@ public class BookCommands {
 
     @ShellMethod(value = "Get book by id", key = "get-book")
     public String getBook(@ShellOption Long id) {
-        return bookService.findById(id)
+        return bookService.findBookById(id)
                 .map(book -> String.format("BookId: %d | Title: %s | Author: %s | Genre: %s",
                         book.getBookId(),
                         book.getTitle(),
