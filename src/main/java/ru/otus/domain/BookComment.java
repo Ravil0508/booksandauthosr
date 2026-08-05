@@ -17,8 +17,9 @@ public class BookComment {
     @Column(name = "comment_id")
     private Long commentId;
 
-    @Column(name = "book_id", nullable = false)
-    private Long bookId;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "book_id", nullable = false)
+    private Book book;
 
     @Column(name = "comment", nullable = false, columnDefinition = "TEXT")
     private String comment;

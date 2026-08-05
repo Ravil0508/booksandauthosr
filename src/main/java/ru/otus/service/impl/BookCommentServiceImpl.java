@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.otus.dao.BookCommentDao;
 import ru.otus.dao.BookDao;
+import ru.otus.domain.Book;
 import ru.otus.domain.BookComment;
 import ru.otus.service.BookCommentService;
 
@@ -33,18 +34,12 @@ public class BookCommentServiceImpl implements BookCommentService {
         return bookCommentDao.findById(id);
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public List<BookComment> findByBookId(Long bookId) {
-        return bookCommentDao.findByBookId(bookId);
-    }
-
     @Transactional
     @Override
     public BookComment create(Long bookId, String comment) {
-        bookDao.findById(bookId)
+        Book book = bookDao.findById(bookId)
                 .orElseThrow(() -> new IllegalArgumentException("Книга с идентификатором: " + bookId + " не найдена."));
-        BookComment bookComment = new BookComment(null, bookId, comment);
+        BookComment bookComment = new BookComment(null, book, comment);
         return bookCommentDao.save(bookComment);
     }
 

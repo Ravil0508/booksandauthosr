@@ -12,6 +12,7 @@ import ru.otus.dao.BookDao;
 import ru.otus.dao.GenreDao;
 import ru.otus.domain.Author;
 import ru.otus.domain.Book;
+import ru.otus.domain.BookComment;
 import ru.otus.domain.Genre;
 
 import java.util.Arrays;
@@ -73,6 +74,32 @@ class BookServiceImplTest {
         assertThat(result).isPresent();
         assertThat(result.get().getTitle()).isEqualTo("Test Book");
         verify(bookDao).findById(1L);
+    }
+
+    @Test
+    @DisplayName("Должен найти комментарии по ID книги")
+    void shouldFindCommentsByBookId() {
+        BookComment comment = new BookComment(1L, testBook, "Отличная книга!");
+        testBook.getComments().add(comment);
+        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
+
+        List<BookComment> result = bookServiceImpl.findCommentsByBookId(1L);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getComment()).isEqualTo("Отличная книга!");
+        verify(bookDao).findById(1L);
+    }
+
+    @Test
+    @DisplayName("Должен выбросить исключение при поиске комментариев для несуществующей книги")
+    void shouldThrowWhenFindingCommentsForNonExistentBook() {
+        when(bookDao.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookServiceImpl.findCommentsByBookId(999L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Книга с идентификатором");
+
+        verify(bookDao).findById(999L);
     }
 
     @Test

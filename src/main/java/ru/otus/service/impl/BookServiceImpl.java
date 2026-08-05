@@ -7,6 +7,7 @@ import ru.otus.dao.BookDao;
 import ru.otus.dao.GenreDao;
 import ru.otus.domain.Author;
 import ru.otus.domain.Book;
+import ru.otus.domain.BookComment;
 import ru.otus.domain.Genre;
 import ru.otus.service.BookService;
 
@@ -36,6 +37,14 @@ public class BookServiceImpl implements BookService {
     @Override
     public Optional<Book> findById(Long id) {
         return bookDao.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<BookComment> findCommentsByBookId(Long bookId) {
+        return bookDao.findById(bookId)
+                .map(Book::getComments)
+                .orElseThrow(() -> new IllegalArgumentException("Книга с идентификатором: " + bookId + " не найдена."));
     }
 
     @Transactional

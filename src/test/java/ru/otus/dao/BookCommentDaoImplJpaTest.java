@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import ru.otus.dao.jpa.BookCommentDaoImplJpa;
+import ru.otus.domain.Book;
 import ru.otus.domain.BookComment;
 
 import java.util.List;
@@ -25,11 +26,18 @@ class BookCommentDaoImplJpaTest {
     @Autowired
     private TestEntityManager em;
 
+    private Book book1;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        book1 = em.find(Book.class, 1L);
+    }
+
     @DisplayName("должен загрузить все комментарии")
     @Test
     void shouldReturnCorrectCommentsList() {
-        BookComment comment1 = new BookComment(null, 1L, "Отличная книга!");
-        BookComment comment2 = new BookComment(null, 1L, "Очень понравилась");
+        BookComment comment1 = new BookComment(null, book1, "Отличная книга!");
+        BookComment comment2 = new BookComment(null, book1, "Очень понравилась");
         em.persist(comment1);
         em.persist(comment2);
         em.flush();
@@ -43,7 +51,7 @@ class BookCommentDaoImplJpaTest {
     @DisplayName("должен загрузить комментарий по id")
     @Test
     void shouldReturnCorrectCommentById() {
-        BookComment comment = new BookComment(null, 1L, "Тестовый комментарий");
+        BookComment comment = new BookComment(null, book1, "Тестовый комментарий");
         em.persist(comment);
         em.flush();
         
@@ -53,26 +61,10 @@ class BookCommentDaoImplJpaTest {
                 .matches(c -> c.getComment().equals("Тестовый комментарий"));
     }
 
-    @DisplayName("должен загрузить комментарии по bookId")
-    @Test
-    void shouldReturnCorrectCommentsByBookId() {
-        BookComment comment1 = new BookComment(null, 1L, "Комментарий 1");
-        BookComment comment2 = new BookComment(null, 1L, "Комментарий 2");
-        BookComment comment3 = new BookComment(null, 2L, "Комментарий 3");
-        em.persist(comment1);
-        em.persist(comment2);
-        em.persist(comment3);
-        em.flush();
-        
-        List<BookComment> comments = commentDao.findByBookId(1L);
-        assertThat(comments).isNotNull().hasSize(2)
-                .allMatch(c -> c.getBookId().equals(1L));
-    }
-
     @DisplayName("должен сохранить новый комментарий")
     @Test
     void shouldSaveNewComment() {
-        BookComment newComment = new BookComment(null, 1L, "Новый комментарий");
+        BookComment newComment = new BookComment(null, book1, "Новый комментарий");
         BookComment savedComment = commentDao.save(newComment);
         
         assertThat(savedComment.getCommentId()).isNotNull();
@@ -80,13 +72,13 @@ class BookCommentDaoImplJpaTest {
         BookComment actualComment = em.find(BookComment.class, savedComment.getCommentId());
         assertThat(actualComment).isNotNull()
                 .matches(c -> c.getComment().equals("Новый комментарий"))
-                .matches(c -> c.getBookId().equals(1L));
+                .matches(c -> c.getBook().getBookId().equals(1L));
     }
 
     @DisplayName("должен обновить существующий комментарий")
     @Test
     void shouldUpdateExistingComment() {
-        BookComment comment = new BookComment(null, 1L, "Исходный комментарий");
+        BookComment comment = new BookComment(null, book1, "Исходный комментарий");
         em.persist(comment);
         em.flush();
         
@@ -102,7 +94,7 @@ class BookCommentDaoImplJpaTest {
     @DisplayName("должен удалить комментарий по id")
     @Test
     void shouldDeleteCommentById() {
-        BookComment comment = new BookComment(null, 1L, "Удаляемый комментарий");
+        BookComment comment = new BookComment(null, book1, "Удаляемый комментарий");
         em.persist(comment);
         em.flush();
         

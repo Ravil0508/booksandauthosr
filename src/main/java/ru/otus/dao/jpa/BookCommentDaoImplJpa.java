@@ -28,13 +28,6 @@ public class BookCommentDaoImplJpa implements BookCommentDao {
     }
 
     @Override
-    public List<BookComment> findByBookId(Long bookId) {
-        return em.createQuery("select c from BookComment c where c.bookId = :bookId", BookComment.class)
-                .setParameter("bookId", bookId)
-                .getResultList();
-    }
-
-    @Override
     public BookComment save(BookComment comment) {
         if (comment.getCommentId() == null) {
             em.persist(comment);

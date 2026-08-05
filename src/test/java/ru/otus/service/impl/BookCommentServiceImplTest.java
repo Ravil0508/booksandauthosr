@@ -44,7 +44,7 @@ class BookCommentServiceImplTest {
         Author author = new Author(1L, "Лев Толстой");
         Genre genre = new Genre(1L, "Роман");
         testBook = new Book(1L, "Война и мир", author, genre);
-        testComment = new BookComment(1L, 1L, "Отличная книга!");
+        testComment = new BookComment(1L, testBook, "Отличная книга!");
     }
 
     @Test
@@ -70,18 +70,6 @@ class BookCommentServiceImplTest {
         assertThat(result).isPresent();
         assertThat(result.get().getComment()).isEqualTo("Отличная книга!");
         verify(bookCommentDao).findById(1L);
-    }
-
-    @Test
-    @DisplayName("Должен найти комментарии по ID книги")
-    void shouldFindCommentsByBookId() {
-        List<BookComment> expectedComments = Arrays.asList(testComment);
-        when(bookCommentDao.findByBookId(1L)).thenReturn(expectedComments);
-
-        List<BookComment> result = bookCommentServiceImpl.findByBookId(1L);
-
-        assertThat(result).hasSize(1);
-        verify(bookCommentDao).findByBookId(1L);
     }
 
     @Test
