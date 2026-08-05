@@ -2,7 +2,7 @@ package ru.otus.service.impl;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.otus.dao.GenreDao;
+import ru.otus.dao.GenreRepository;
 import ru.otus.domain.Genre;
 import ru.otus.service.GenreService;
 
@@ -12,21 +12,21 @@ import java.util.Optional;
 @Service
 public class GenreServiceImpl implements GenreService {
 
-    private final GenreDao genreDao;
+    private final GenreRepository genreRepository;
 
-    public GenreServiceImpl(GenreDao genreDao) {
-        this.genreDao = genreDao;
+    public GenreServiceImpl(GenreRepository genreRepository) {
+        this.genreRepository = genreRepository;
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<Genre> findAll() {
-        return genreDao.findAll();
+        return genreRepository.findAll();
     }
 
     @Transactional(readOnly = true)
     @Override
     public Optional<Genre> findById(Long id) {
-        return genreDao.findById(id);
+        return genreRepository.findById(id);
     }
 }

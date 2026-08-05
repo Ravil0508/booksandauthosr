@@ -7,20 +7,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.otus.dao.AuthorDao;
-import ru.otus.dao.BookDao;
-import ru.otus.dao.GenreDao;
-import ru.otus.domain.Author;
+import ru.otus.dao.BookRepository;
+import ru.otus.dao.dto.BookDto;
 import ru.otus.domain.Book;
-import ru.otus.domain.BookComment;
-import ru.otus.domain.Genre;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -29,151 +25,92 @@ import static org.mockito.Mockito.*;
 class BookServiceImplTest {
 
     @Mock
-    private BookDao bookDao;
-
-    @Mock
-    private AuthorDao authorDao;
-
-    @Mock
-    private GenreDao genreDao;
+    private BookRepository bookRepository;
 
     @InjectMocks
     private BookServiceImpl bookServiceImpl;
 
-    private Author testAuthor;
-    private Genre testGenre;
     private Book testBook;
 
     @BeforeEach
     void setUp() {
-        testAuthor = new Author(1L, "Test Author");
-        testGenre = new Genre(1L, "Test Genre");
-        testBook = new Book(1L, "Test Book", testAuthor, testGenre);
+        testBook = new Book(1L, "Война и мир", 1L, 1L);
     }
 
     @Test
     @DisplayName("Должен найти все книги")
     void shouldFindAllBooks() {
-        List<Book> expectedBooks = Arrays.asList(testBook);
-        when(bookDao.findAll()).thenReturn(expectedBooks);
+        BookDto bookDto = mock(BookDto.class);
+        when(bookDto.getTitle()).thenReturn("Война и мир");
+        List<BookDto> expectedBooks = Arrays.asList(bookDto);
+        when(bookRepository.findAllBooks()).thenReturn(expectedBooks);
 
-        List<Book> result = bookServiceImpl.findAll();
+        List<BookDto> result = bookServiceImpl.findAll();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getTitle()).isEqualTo("Test Book");
-        verify(bookDao).findAll();
+        assertThat(result.get(0).getTitle()).isEqualTo("Война и мир");
+        verify(bookRepository).findAllBooks();
+    }
+
+    @Test
+    @DisplayName("Должен вернуть пустой список если книг нет")
+    void shouldReturnEmptyListWhenNoBooks() {
+        when(bookRepository.findAllBooks()).thenReturn(Collections.emptyList());
+
+        List<BookDto> result = bookServiceImpl.findAll();
+
+        assertThat(result).isEmpty();
+        verify(bookRepository).findAllBooks();
     }
 
     @Test
     @DisplayName("Должен найти книгу по ID")
     void shouldFindBookById() {
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
+        BookDto bookDto = mock(BookDto.class);
+        when(bookDto.getTitle()).thenReturn("Война и мир");
+        when(bookRepository.findBookById(1L)).thenReturn(Optional.of(bookDto));
 
-        Optional<Book> result = bookServiceImpl.findById(1L);
+        Optional<BookDto> result = bookServiceImpl.findById(1L);
 
         assertThat(result).isPresent();
-        assertThat(result.get().getTitle()).isEqualTo("Test Book");
-        verify(bookDao).findById(1L);
+        assertThat(result.get().getTitle()).isEqualTo("Война и мир");
+        verify(bookRepository).findBookById(1L);
     }
 
     @Test
-    @DisplayName("Должен найти комментарии по ID книги")
-    void shouldFindCommentsByBookId() {
-        BookComment comment = new BookComment(1L, testBook, "Отличная книга!");
-        testBook.getComments().add(comment);
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
+    @DisplayName("Должен вернуть пустой Optional если книга не найдена")
+    void shouldReturnEmptyWhenBookNotFound() {
+        when(bookRepository.findBookById(999L)).thenReturn(Optional.empty());
 
-        List<BookComment> result = bookServiceImpl.findCommentsByBookId(1L);
+        Optional<BookDto> result = bookServiceImpl.findById(999L);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getComment()).isEqualTo("Отличная книга!");
-        verify(bookDao).findById(1L);
-    }
-
-    @Test
-    @DisplayName("Должен выбросить исключение при поиске комментариев для несуществующей книги")
-    void shouldThrowWhenFindingCommentsForNonExistentBook() {
-        when(bookDao.findById(999L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> bookServiceImpl.findCommentsByBookId(999L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Книга с идентификатором");
-
-        verify(bookDao).findById(999L);
+        assertThat(result).isEmpty();
+        verify(bookRepository).findBookById(999L);
     }
 
     @Test
     @DisplayName("Должен создать новую книгу")
     void shouldCreateBook() {
-        when(authorDao.findById(1L)).thenReturn(Optional.of(testAuthor));
-        when(genreDao.findById(1L)).thenReturn(Optional.of(testGenre));
-        when(bookDao.save(any(Book.class))).thenReturn(testBook);
+        when(bookRepository.save(any(Book.class))).thenReturn(testBook);
 
-        Book result = bookServiceImpl.create("Test Book", 1L, 1L);
+        Book result = bookServiceImpl.create("Война и мир", 1L, 1L);
 
         assertThat(result).isNotNull();
-        assertThat(result.getTitle()).isEqualTo("Test Book");
-        verify(authorDao).findById(1L);
-        verify(genreDao).findById(1L);
-        verify(bookDao).save(any(Book.class));
-    }
-
-    @Test
-    @DisplayName("Должен выбросить исключение при создании книги с несуществующим автором")
-    void shouldThrowWhenCreatingBookWithNonExistentAuthor() {
-        when(authorDao.findById(999L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> bookServiceImpl.create("Test Book", 999L, 1L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Автор с идентификатором");
-
-        verify(authorDao).findById(999L);
-        verifyNoInteractions(genreDao);
-        verifyNoInteractions(bookDao);
-    }
-
-    @Test
-    @DisplayName("Должен выбросить исключение при создании книги с несуществующим жанром")
-    void shouldThrowWhenCreatingBookWithNonExistentGenre() {
-        when(authorDao.findById(1L)).thenReturn(Optional.of(testAuthor));
-        when(genreDao.findById(999L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> bookServiceImpl.create("Test Book", 1L, 999L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Жанр с идентификатором");
-
-        verify(authorDao).findById(1L);
-        verify(genreDao).findById(999L);
-        verifyNoInteractions(bookDao);
+        assertThat(result.getTitle()).isEqualTo("Война и мир");
+        verify(bookRepository).save(any(Book.class));
     }
 
     @Test
     @DisplayName("Должен обновить существующую книгу")
     void shouldUpdateBook() {
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
-        when(authorDao.findById(1L)).thenReturn(Optional.of(testAuthor));
-        when(genreDao.findById(1L)).thenReturn(Optional.of(testGenre));
-        when(bookDao.save(any(Book.class))).thenReturn(testBook);
+        Book updatedBook = new Book(1L, "Updated Title", 2L, 2L);
+        when(bookRepository.save(any(Book.class))).thenReturn(updatedBook);
 
-        Book result = bookServiceImpl.update(1L, "Updated Title", 1L, 1L);
+        Book result = bookServiceImpl.update(1L, "Updated Title", 2L, 2L);
 
         assertThat(result).isNotNull();
-        verify(bookDao).findById(1L);
-        verify(bookDao).save(any(Book.class));
-    }
-
-    @Test
-    @DisplayName("Должен выбросить исключение при обновлении несуществующей книги")
-    void shouldThrowWhenUpdatingNonExistentBook() {
-        when(bookDao.findById(999L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> bookServiceImpl.update(999L, "Title", 1L, 1L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Книга с идентификатором");
-
-        verify(bookDao).findById(999L);
-        verifyNoInteractions(authorDao);
-        verifyNoInteractions(genreDao);
+        assertThat(result.getTitle()).isEqualTo("Updated Title");
+        verify(bookRepository).save(any(Book.class));
     }
 
     @Test
@@ -181,56 +118,6 @@ class BookServiceImplTest {
     void shouldDeleteBookById() {
         bookServiceImpl.deleteById(1L);
 
-        verify(bookDao).deleteById(1L);
+        verify(bookRepository).deleteById(1L);
     }
-
-    @Test
-    @DisplayName("Должен обновить только название книги")
-    void shouldUpdateOnlyTitle() {
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
-        when(bookDao.save(any(Book.class))).thenReturn(testBook);
-
-        Book result = bookServiceImpl.update(1L, "New Title", null, null);
-
-        assertThat(result).isNotNull();
-        verify(bookDao).findById(1L);
-        verify(bookDao).save(any(Book.class));
-        verifyNoInteractions(authorDao);
-        verifyNoInteractions(genreDao);
-    }
-
-    @Test
-    @DisplayName("Должен обновить только автора книги")
-    void shouldUpdateOnlyAuthor() {
-        Author newAuthor = new Author(2L, "New Author");
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
-        when(authorDao.findById(2L)).thenReturn(Optional.of(newAuthor));
-        when(bookDao.save(any(Book.class))).thenReturn(testBook);
-
-        Book result = bookServiceImpl.update(1L, null, 2L, null);
-
-        assertThat(result).isNotNull();
-        verify(bookDao).findById(1L);
-        verify(authorDao).findById(2L);
-        verify(bookDao).save(any(Book.class));
-        verifyNoInteractions(genreDao);
-    }
-
-    @Test
-    @DisplayName("Должен обновить только жанр книги")
-    void shouldUpdateOnlyGenre() {
-        Genre newGenre = new Genre(2L, "New Genre");
-        when(bookDao.findById(1L)).thenReturn(Optional.of(testBook));
-        when(genreDao.findById(2L)).thenReturn(Optional.of(newGenre));
-        when(bookDao.save(any(Book.class))).thenReturn(testBook);
-
-        Book result = bookServiceImpl.update(1L, null, null, 2L);
-
-        assertThat(result).isNotNull();
-        verify(bookDao).findById(1L);
-        verify(genreDao).findById(2L);
-        verify(bookDao).save(any(Book.class));
-        verifyNoInteractions(authorDao);
-    }
-
 }

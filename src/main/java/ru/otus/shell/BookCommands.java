@@ -3,6 +3,7 @@ package ru.otus.shell;
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 import org.springframework.shell.standard.ShellOption;
+import ru.otus.dao.dto.BookDto;
 import ru.otus.domain.Author;
 import ru.otus.domain.Book;
 import ru.otus.domain.BookComment;
@@ -31,18 +32,18 @@ public class BookCommands {
 
     @ShellMethod(value = "List all books", key = "list-books")
     public String listBooks() {
-        List<Book> books = bookService.findAll();
+        List<BookDto> books = bookService.findAll();
         if (books.isEmpty()) {
             return "No books found";
         }
 
         StringBuilder result = new StringBuilder("Books:\n");
-        for (Book book : books) {
+        for (BookDto book : books) {
             result.append(String.format("BookId: %d | Title: %s | Author: %s | Genre: %s\n",
                     book.getBookId(),
                     book.getTitle(),
-                    book.getAuthor().getFullName(),
-                    book.getGenre().getName()));
+                    book.getAuthorName(),
+                    book.getGenreName()));
         }
         return result.toString();
     }
@@ -53,8 +54,8 @@ public class BookCommands {
                 .map(book -> String.format("BookId: %d | Title: %s | Author: %s | Genre: %s",
                         book.getBookId(),
                         book.getTitle(),
-                        book.getAuthor().getFullName(),
-                        book.getGenre().getName()))
+                        book.getAuthorName(),
+                        book.getGenreName()))
                 .orElse("Книга с идентификатором: " + id + " не найдена.");
     }
 
@@ -144,7 +145,7 @@ public class BookCommands {
         for (BookComment comment : comments) {
             result.append(String.format("CommentId: %d | BookId: %d | Comment: %s\n",
                     comment.getCommentId(),
-                    comment.getBook().getBookId(),
+                    comment.getBookId(),
                     comment.getComment()));
         }
         return result.toString();
@@ -155,29 +156,25 @@ public class BookCommands {
         return bookCommentService.findById(id)
                 .map(comment -> String.format("CommentId: %d | BookId: %d | Comment: %s",
                         comment.getCommentId(),
-                        comment.getBook().getBookId(),
+                        comment.getBookId(),
                         comment.getComment()))
                 .orElse("Комментарий с идентификатором: " + id + " не найден.");
     }
 
     @ShellMethod(value = "List comments by book id", key = "list-book-comments")
     public String listBookComments(@ShellOption Long bookId) {
-        try {
-            List<BookComment> comments = bookService.findCommentsByBookId(bookId);
-            if (comments.isEmpty()) {
-                return "Комментарии для книги с идентификатором: " + bookId + " не найдены";
-            }
-
-            StringBuilder result = new StringBuilder("Comments for book " + bookId + ":\n");
-            for (BookComment comment : comments) {
-                result.append(String.format("CommentId: %d | Comment: %s\n",
-                        comment.getCommentId(),
-                        comment.getComment()));
-            }
-            return result.toString();
-        } catch (IllegalArgumentException e) {
-            return "Ошибка: " + e.getMessage();
+        List<BookComment> comments = bookCommentService.findByBookId(bookId);
+        if (comments.isEmpty()) {
+            return "Комментарии для книги с идентификатором: " + bookId + " не найдены";
         }
+
+        StringBuilder result = new StringBuilder("Comments for book " + bookId + ":\n");
+        for (BookComment comment : comments) {
+            result.append(String.format("CommentId: %d | Comment: %s\n",
+                    comment.getCommentId(),
+                    comment.getComment()));
+        }
+        return result.toString();
     }
 
     @ShellMethod(value = "Create comment", key = "create-comment")

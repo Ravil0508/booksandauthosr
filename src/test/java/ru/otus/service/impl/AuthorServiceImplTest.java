@@ -7,10 +7,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.otus.dao.AuthorDao;
+import ru.otus.dao.AuthorRepository;
 import ru.otus.domain.Author;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.when;
 class AuthorServiceImplTest {
 
     @Mock
-    private AuthorDao authorDao;
+    private AuthorRepository authorRepository;
 
     @InjectMocks
     private AuthorServiceImpl authorServiceImpl;
@@ -39,35 +40,46 @@ class AuthorServiceImplTest {
     @DisplayName("Должен найти всех авторов")
     void shouldFindAllAuthors() {
         List<Author> expectedAuthors = Arrays.asList(testAuthor);
-        when(authorDao.findAll()).thenReturn(expectedAuthors);
+        when(authorRepository.findAll()).thenReturn(expectedAuthors);
 
         List<Author> result = authorServiceImpl.findAll();
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getFullName()).isEqualTo("Лев Толстой");
-        verify(authorDao).findAll();
+        verify(authorRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Должен вернуть пустой список если авторов нет")
+    void shouldReturnEmptyListWhenNoAuthors() {
+        when(authorRepository.findAll()).thenReturn(Collections.emptyList());
+
+        List<Author> result = authorServiceImpl.findAll();
+
+        assertThat(result).isEmpty();
+        verify(authorRepository).findAll();
     }
 
     @Test
     @DisplayName("Должен найти автора по ID")
     void shouldFindAuthorById() {
-        when(authorDao.findById(1L)).thenReturn(Optional.of(testAuthor));
+        when(authorRepository.findById(1L)).thenReturn(Optional.of(testAuthor));
 
         Optional<Author> result = authorServiceImpl.findById(1L);
 
         assertThat(result).isPresent();
         assertThat(result.get().getFullName()).isEqualTo("Лев Толстой");
-        verify(authorDao).findById(1L);
+        verify(authorRepository).findById(1L);
     }
 
     @Test
     @DisplayName("Должен вернуть пустой Optional если автор не найден")
     void shouldReturnEmptyWhenAuthorNotFound() {
-        when(authorDao.findById(999L)).thenReturn(Optional.empty());
+        when(authorRepository.findById(999L)).thenReturn(Optional.empty());
 
         Optional<Author> result = authorServiceImpl.findById(999L);
 
         assertThat(result).isEmpty();
-        verify(authorDao).findById(999L);
+        verify(authorRepository).findById(999L);
     }
 }

@@ -14,7 +14,7 @@ import javax.persistence.*;
 public class Genre {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "genre_id")
+    @Column(name = "genreid")
     private Long genreId;
 
     @Column(name = "name", nullable = false)

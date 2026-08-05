@@ -10,16 +10,15 @@ import javax.persistence.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "book_comments")
+@Table(name = "bookcomments")
 public class BookComment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "comment_id")
+    @Column(name = "commentid")
     private Long commentId;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "book_id", nullable = false)
-    private Book book;
+    @Column(name = "bookid", nullable = false)
+    private Long bookId;
 
     @Column(name = "comment", nullable = false, columnDefinition = "TEXT")
     private String comment;
